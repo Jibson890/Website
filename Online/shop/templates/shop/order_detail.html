@@ -1,0 +1,28 @@
+{% extends 'shop/base.html' %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+{% block content %}
+<div class="alert {% if order.payment_status == 'PAID' or order.payment_method == 'COD' %}alert-success{% else %}alert-warning{% endif %}">
+  <h1 class="h3">Order #{{ order.id }}</h1>
+  {% if order.payment_method == 'ONLINE' and order.payment_status != 'PAID' %}
+    Your order has been created, but payment is not confirmed.
+  {% else %}
+    Your order has been placed.
+  {% endif %}
+</div>
+<div class="card border-0 shadow-sm"><div class="card-body">
+  <h5>Order details</h5>
+  <p>Order status: {{ order.get_status_display }}</p>
+  <p>Payment method: {{ order.get_payment_method_display }} · Payment status: <strong>{{ order.payment_status }}</strong></p>
+  {% if order.razorpay_payment_id %}<p>Razorpay payment ID: {{ order.razorpay_payment_id }}</p>{% endif %}
+  <p>Delivery address: {{ order.address }}</p>
+  <hr>
+  {% for item in order.items.all %}
+    <p>{{ item.product_name }} × {{ item.quantity }} — ₹{{ item.price }}</p>
+  {% endfor %}
+  <h4>Total: ₹{{ order.total }}</h4>
+  {% if order.payment_method == 'ONLINE' and order.payment_status != 'PAID' %}
+    <p class="text-warning">Do not treat this order as paid until the server verifies the captured payment.</p>
+  {% endif %}
+  <a href="{% url 'products' %}" class="btn btn-shop">Continue shopping</a>
+</div></div>
+{% endblock %}

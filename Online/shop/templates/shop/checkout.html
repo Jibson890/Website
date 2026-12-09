@@ -1,0 +1,33 @@
+{% extends 'shop/base.html' %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">Checkout</h1>
+<div class="row g-4">
+  <div class="col-md-7">
+    <div class="card border-0 shadow-sm"><div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+          </div>
+        {% endfor %}
+        <button class="btn btn-shop">Continue to payment / place order</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm"><div class="card-body">
+      <h5>Order summary</h5>
+      {% for product, quantity in items %}
+        <p>{{ product.name }} × {{ quantity }} <span class="float-end">₹{{ product.price|floatformat:2 }}</span></p>
+      {% endfor %}
+      <hr><h5>Total: ₹{{ total }}</h5>
+      <small class="text-muted">Choose Cash on Delivery or Razorpay online payment. Online payments are verified by the Django server.</small>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
